@@ -3,312 +3,811 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LiveVibe - Live Video & Earning App</title>
+    <meta name="theme-color" content="#0b0714">
+    <link rel="manifest" href="./manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
-            background: #0b0714;
+            background: #07040d;
             color: #f8fafc;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
         }
         .grad-primary {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
         }
         .grad-card {
-            background: linear-gradient(180deg, rgba(30, 20, 50, 0.9), rgba(18, 12, 32, 0.95));
+            background: linear-gradient(180deg, rgba(30, 19, 51, 0.96) 0%, rgba(15, 10, 28, 0.98) 100%);
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#07040d]">
 
-    <!-- MAIN MOBILE APP CONTAINER -->
-    <div class="w-full max-w-md min-h-screen bg-[#0b0714] relative pb-20 shadow-2xl overflow-x-hidden">
+    <!-- ================= FIRST SCREEN: LOGIN / REGISTER GATE ================= -->
+    <div id="authGateView" class="fixed inset-0 z-50 bg-[#0b0714] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-pink-500/30 p-6 space-y-5 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 mx-auto rounded-2xl grad-primary flex items-center justify-center shadow-lg shadow-pink-500/30">
+                    <i class="fa-solid fa-video text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">LiveVibe</h1>
+                <p class="text-xs text-gray-400">Live Video Call, Party & Earning App</p>
+            </div>
+
+            <!-- Auth Mode Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/40 border border-white/10 text-xs font-bold">
+                <button id="authTabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl grad-primary text-white transition">Login</button>
+                <button id="authTabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-gray-400 transition">Register Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="authLoginForm" class="space-y-3">
+                <input id="loginIdentifier" type="text" placeholder="Gmail or Phone Number" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-3 text-sm text-white outline-none focus:border-pink-500">
+                <input id="loginPassword" type="password" placeholder="Password" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-3 text-sm text-white outline-none focus:border-pink-500">
+                <button onclick="loginExistingUser()" class="w-full py-3 rounded-xl grad-primary font-extrabold text-sm text-white shadow-lg shadow-pink-500/20 active:scale-95 transition">Login</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="authRegisterForm" class="hidden space-y-3">
+                <input id="regName" type="text" placeholder="Full Name" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
+                <input id="regIdentifier" type="text" placeholder="Gmail or Phone Number" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
+                <input id="regPassword" type="password" placeholder="Create Password" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
+                <button onclick="registerNewUser()" class="w-full py-3 rounded-xl grad-primary font-extrabold text-sm text-white shadow-lg shadow-pink-500/20 active:scale-95 transition">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN MOBILE APP CONTAINER ================= -->
+    <div id="mainAppContainer" class="hidden w-full max-w-md min-h-screen bg-[#0b0714] relative pb-20 shadow-2xl overflow-x-hidden">
         
         <!-- Top Header -->
-        <header class="sticky top-0 z-30 bg-[#0b0714]/90 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between">
+        <header id="appHeader" class="sticky top-0 z-30 bg-[#0b0714]/90 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl grad-primary flex items-center justify-center shadow-lg shadow-pink-500/30">
+                <div class="w-8 h-8 rounded-xl grad-primary flex items-center justify-center">
                     <i class="fa-solid fa-video text-white text-sm"></i>
                 </div>
-                <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">LiveVibe</span>
+                <span class="font-extrabold text-lg bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">LiveVibe</span>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="openRechargeModal()" class="px-3 py-1.5 rounded-full bg-white/10 border border-pink-500/30 flex items-center gap-1.5 text-xs font-bold">
+                <button onclick="openRechargeModal()" class="px-3 py-1.5 rounded-full bg-white/10 border border-pink-500/30 flex items-center gap-1.5 text-xs font-bold text-white">
                     <i class="fa-solid fa-gem text-cyan-400"></i>
-                    <span id="userDiamonds">1,250</span>
+                    <span id="userDiamonds">1,000</span>
                     <span class="w-4 h-4 rounded-full grad-primary text-white flex items-center justify-center text-[10px]">+</span>
                 </button>
-                <button onclick="openCreateIdModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-pink-300">
+                <button onclick="switchMainTab('me')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-pink-300">
                     <i class="fa-solid fa-user"></i>
                 </button>
             </div>
         </header>
 
-        <!-- Category Tabs -->
-        <div class="px-4 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button class="px-4 py-1.5 rounded-full grad-primary text-xs font-bold whitespace-nowrap">🔥 Popular</button>
-            <button class="px-4 py-1.5 rounded-full bg-white/10 text-gray-300 text-xs font-bold whitespace-nowrap">🇵🇰 Pakistan</button>
-            <button class="px-4 py-1.5 rounded-full bg-white/10 text-gray-300 text-xs font-bold whitespace-nowrap">🎥 1-on-1 Call</button>
-            <button class="px-4 py-1.5 rounded-full bg-white/10 text-gray-300 text-xs font-bold whitespace-nowrap">✨ New Hosts</button>
-        </div>
+        <!-- ================= TAB: LIVE ================= -->
+        <div id="view-live" class="pb-4">
+            <!-- Category Tabs -->
+            <div class="px-4 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="selectCategory(this, 'Popular')" class="cat-btn px-4 py-1.5 rounded-full grad-primary text-xs font-bold text-white whitespace-nowrap">🔥 Popular</button>
+                <button onclick="selectCategory(this, 'Pakistan')" class="cat-btn px-4 py-1.5 rounded-full bg-white/10 text-xs font-bold text-gray-300 whitespace-nowrap">🇵🇰 Pakistan</button>
+                <button onclick="selectCategory(this, '1-on-1')" class="cat-btn px-4 py-1.5 rounded-full bg-white/10 text-xs font-bold text-gray-300 whitespace-nowrap">📹 1-on-1</button>
+                <button onclick="selectCategory(this, 'New')" class="cat-btn px-4 py-1.5 rounded-full bg-white/10 text-xs font-bold text-gray-300 whitespace-nowrap">✨ New</button>
+            </div>
 
-        <!-- Promo Banner -->
-        <div class="px-4 mt-4">
-            <div onclick="openRechargeModal()" class="cursor-pointer rounded-3xl grad-primary p-4 flex items-center justify-between shadow-lg shadow-pink-500/20">
-                <div>
-                    <span class="text-[10px] uppercase tracking-wider font-extrabold bg-black/25 px-2 py-0.5 rounded-full">Special Offer</span>
-                    <h2 class="text-base font-extrabold mt-1">Recharge Diamonds</h2>
-                    <p class="text-[11px] text-white/90">EasyPaisa / JazzCash / SadaPay</p>
+            <!-- Promo Banner -->
+            <div class="px-4 mt-4">
+                <button onclick="openRechargeModal()" class="w-full text-left rounded-3xl bg-gradient-to-r from-pink-600/80 via-purple-600/80 to-indigo-600/80 p-4 border border-white/15 flex items-center justify-between shadow-lg">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-black/30 px-2 py-0.5 rounded-full text-pink-200">Special Offer</span>
+                        <h3 class="text-lg font-extrabold text-white mt-1">Recharge Diamonds</h3>
+                        <p class="text-[11px] text-white/80">EasyPaisa / JazzCash / SadaPay</p>
+                    </div>
+                    <i class="fa-solid fa-gem text-cyan-300 text-4xl drop-shadow"></i>
+                </button>
+            </div>
+
+            <!-- Hosts Section -->
+            <div class="px-4 mt-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-extrabold text-sm text-white">Live & Available Hosts</h2>
+                    <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 24 Online
+                    </span>
                 </div>
-                <i class="fa-solid fa-gem text-4xl text-cyan-200 drop-shadow"></i>
+                <div id="hostsGrid" class="grid grid-cols-2 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
             </div>
         </div>
 
-        <!-- Live Hosts Grid -->
-        <div class="px-4 mt-4">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold text-sm text-white">Live & Available Hosts</h3>
-                <span class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-circle text-[7px] mr-1"></i>24 Online</span>
+        <!-- ================= TAB: PARTY ================= -->
+        <div id="view-party" class="hidden px-4 pt-4 space-y-3">
+            <h2 class="font-extrabold text-lg text-white">Party Rooms</h2>
+            <div class="rounded-3xl grad-card border border-pink-500/20 p-4 flex items-center justify-between">
+                <div>
+                    <p class="font-bold text-sm text-white">Pakistani Vibes Room</p>
+                    <p class="text-[11px] text-gray-400"><i class="fa-solid fa-users mr-1 text-pink-400"></i>18 talking live</p>
+                </div>
+                <button onclick="showToast('Joining Party Room...')" class="px-4 py-2 rounded-full grad-primary text-xs font-bold text-white">Join</button>
             </div>
-            <div id="hostsGrid" class="grid grid-cols-2 gap-3">
-                <!-- Hosts rendered by JS -->
+            <div class="rounded-3xl grad-card border border-purple-500/20 p-4 flex items-center justify-between">
+                <div>
+                    <p class="font-bold text-sm text-white">Music & Chill</p>
+                    <p class="text-[11px] text-gray-400"><i class="fa-solid fa-users mr-1 text-purple-400"></i>12 talking live</p>
+                </div>
+                <button onclick="showToast('Joining Music Room...')" class="px-4 py-2 rounded-full grad-primary text-xs font-bold text-white">Join</button>
             </div>
         </div>
 
-        <!-- Bottom Navigation -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-[#120c20]/95 backdrop-blur-md border-t border-white/10 px-6 py-2.5 flex items-center justify-between z-30">
-            <button class="flex flex-col items-center gap-0.5 text-pink-400">
-                <i class="fa-solid fa-fire text-lg"></i>
+        <!-- ================= TAB: MOMENTS ================= -->
+        <div id="view-moments" class="hidden px-4 pt-4 space-y-3">
+            <h2 class="font-extrabold text-lg text-white">Moments</h2>
+            <div class="rounded-3xl grad-card border border-white/10 p-4 space-y-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full grad-primary flex items-center justify-center font-bold text-sm text-white">A</div>
+                    <div>
+                        <p class="font-bold text-sm text-white">Ayesha</p>
+                        <p class="text-[10px] text-gray-400">Lahore • 5m ago</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-200">Live aa gayi hoon! Call join karein aur baatein karein 💖</p>
+                <div class="flex items-center gap-4 pt-1 text-xs text-gray-400">
+                    <button onclick="showToast('Liked!')"><i class="fa-regular fa-heart mr-1 text-pink-400"></i>42</button>
+                    <button onclick="showToast('Calling Ayesha...')"><i class="fa-solid fa-video mr-1 text-cyan-400"></i>Call</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: ME (DARK THEME MATCHING APP) ================= -->
+        <div id="view-me" class="hidden bg-[#0b0714] text-white min-h-screen pb-24">
+            <!-- Top Profile Banner -->
+            <div class="bg-gradient-to-b from-purple-900/50 via-[#150d26] to-[#0b0714] px-5 pt-6 pb-4 text-center border-b border-white/10">
+                <div class="relative w-20 h-20 mx-auto">
+                    <div id="profileAvatarContainer" onclick="document.getElementById('avatarUploadInput').click()" class="w-20 h-20 rounded-full bg-white/10 border-4 border-pink-500/40 shadow-lg flex items-center justify-center text-pink-300 text-3xl overflow-hidden cursor-pointer">
+                        <i id="profileAvatarIcon" class="fa-solid fa-user"></i>
+                        <img id="profileAvatarImg" src="" alt="DP" class="hidden w-full h-full object-cover">
+                    </div>
+                    <button onclick="document.getElementById('avatarUploadInput').click()" class="absolute bottom-0 right-0 w-7 h-7 rounded-full grad-primary border-2 border-[#0b0714] flex items-center justify-center text-white text-[10px] shadow">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+                    <input id="avatarUploadInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                </div>
+                <h2 id="profileDisplayName" class="text-xl font-extrabold text-white mt-3">User</h2>
+                <div class="flex items-center justify-center gap-2 mt-2 text-xs font-semibold text-gray-200">
+                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10 flex items-center gap-1"><i class="fa-solid fa-globe text-pink-400"></i>Pakistan</span>
+                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10 flex items-center gap-1"><i class="fa-solid fa-book-open text-purple-400"></i>Urdu</span>
+                </div>
+
+                <!-- Friends / Following / Followers -->
+                <div class="grid grid-cols-3 gap-2 mt-5">
+                    <div>
+                        <p class="text-lg font-extrabold text-white">0</p>
+                        <p class="text-xs text-gray-400">Friends</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-extrabold text-white">0</p>
+                        <p class="text-xs text-gray-400">Following</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-extrabold text-white">0</p>
+                        <p class="text-xs text-gray-400">Followers</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Diamonds & My Beans -->
+            <div class="px-4 grid grid-cols-2 gap-3 mt-4">
+                <button onclick="openRechargeModal()" class="text-left rounded-2xl grad-card p-3.5 border border-pink-500/30 shadow-sm">
+                    <p class="text-xs font-semibold text-pink-300">My Diamonds</p>
+                    <p id="meDiamonds" class="text-lg font-extrabold text-white mt-0.5">1,000</p>
+                </button>
+                <button onclick="showToast('Beans balance: 0')" class="text-left rounded-2xl grad-card p-3.5 border border-amber-500/30 shadow-sm">
+                    <p class="text-xs font-semibold text-amber-300">My Beans</p>
+                    <p class="text-lg font-extrabold text-white mt-0.5">0</p>
+                </button>
+            </div>
+
+            <!-- Consumption Return -->
+            <div class="px-4 mt-3">
+                <button onclick="showToast('Consumption Return: 0')" class="w-full rounded-2xl grad-card border border-white/10 px-4 py-3 flex items-center justify-between">
+                    <span class="text-sm font-bold text-purple-300">Consumption Return</span>
+                    <span class="text-sm font-extrabold text-white"><i class="fa-solid fa-gem text-cyan-400 mr-1"></i>0 <i class="fa-solid fa-chevron-right text-xs text-gray-400 ml-1"></i></span>
+                </button>
+            </div>
+
+            <!-- Chamet-Style Menu List (Dark Theme) -->
+            <div class="mt-3 divide-y divide-white/10 px-4">
+                <button onclick="openMessagesModal()" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center"><i class="fa-solid fa-comment-dots"></i></span>
+                        <span class="text-sm font-semibold text-gray-100">Messages</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                </button>
+
+                <button onclick="openLevelModal()" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-extrabold">V</span>
+                        <span class="text-sm font-semibold text-gray-100">My Level</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="meLevelBadge" class="text-xs font-semibold text-amber-300">Lv0</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                    </div>
+                </button>
+
+                <button onclick="openTasksModal()" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span>
+                        <span class="text-sm font-semibold text-gray-100">My Tasks</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                </button>
+
+                <button onclick="showToast('Share referral link to Get Rewards!')" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-envelope-open-text"></i></span>
+                        <span class="text-sm font-semibold text-gray-100">My Invitation</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-pink-300">Get Rewards</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                    </div>
+                </button>
+
+                <button onclick="openEditProfileModal()" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center"><i class="fa-solid fa-folder-open"></i></span>
+                        <span class="text-sm font-semibold text-gray-100">My Profile</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                </button>
+
+                <button onclick="openSettingsModal()" class="w-full py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-gear"></i></span>
+                        <span class="text-sm font-semibold text-gray-100">Settings</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation (Dark Theme Matching App) -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-[#0b0714]/95 backdrop-blur-md border-t border-white/10 px-5 py-2 flex items-center justify-between z-30">
+            <button onclick="switchMainTab('live')" id="navBtn-live" class="flex flex-col items-center gap-0.5 text-pink-400">
+                <i class="fa-solid fa-heart text-lg"></i>
                 <span class="text-[10px] font-bold">Live</span>
             </button>
-            <button onclick="openRechargeModal()" class="flex flex-col items-center gap-0.5 text-gray-400">
-                <i class="fa-solid fa-gem text-lg"></i>
-                <span class="text-[10px] font-bold">Store</span>
+            <button onclick="switchMainTab('party')" id="navBtn-party" class="flex flex-col items-center gap-0.5 text-gray-400">
+                <i class="fa-solid fa-user-group text-lg"></i>
+                <span class="text-[10px] font-bold">Party</span>
             </button>
-            <button onclick="openSosModal()" class="w-12 h-12 -mt-6 rounded-full grad-primary flex items-center justify-center shadow-lg shadow-pink-500/40 border-4 border-[#0b0714]">
-                <i class="fa-solid fa-video text-white text-base"></i>
+            <button onclick="openLiveCameraModal()" class="w-12 h-12 -mt-5 rounded-full grad-primary flex items-center justify-center shadow-lg shadow-pink-500/40 border-4 border-[#0b0714]">
+                <i class="fa-solid fa-video text-white text-lg"></i>
             </button>
-            <button onclick="openSosModal()" class="flex flex-col items-center gap-0.5 text-gray-400">
-                <i class="fa-solid fa-comment-dots text-lg"></i>
-                <span class="text-[10px] font-bold">SOS</span>
+            <button onclick="switchMainTab('moments')" id="navBtn-moments" class="flex flex-col items-center gap-0.5 text-gray-400">
+                <i class="fa-solid fa-circle-play text-lg"></i>
+                <span class="text-[10px] font-bold">Moments</span>
             </button>
-            <button onclick="openCreateIdModal()" class="flex flex-col items-center gap-0.5 text-gray-400">
-                <i class="fa-solid fa-user-shield text-lg"></i>
-                <span class="text-[10px] font-bold">Account</span>
+            <button onclick="switchMainTab('me')" id="navBtn-me" class="relative flex flex-col items-center gap-0.5 text-gray-400">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] font-bold">Me</span>
             </button>
         </nav>
     </div>
 
-    <!-- ================= LOGIN / ACCOUNT MODAL ================= -->
-    <div id="createIdModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl grad-card border border-pink-500/30 p-5 space-y-4">
+    <!-- ================= LIVE CAMERA MODAL ================= -->
+    <div id="liveCameraModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between">
+        <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-red-600/90 text-white text-xs font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> LIVE PREVIEW
+            </span>
+            <button onclick="closeLiveCameraModal()" class="w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="absolute bottom-8 left-0 right-0 px-6 flex items-center justify-center gap-4">
+            <button onclick="showToast('Camera Live Stream Started!')" class="flex-1 py-3.5 rounded-full grad-primary font-extrabold text-sm text-white shadow-lg shadow-pink-500/40">
+                <i class="fa-solid fa-broadcast-tower mr-2"></i>Go Live Now
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MESSAGES (INBOX) MODAL ================= -->
+    <div id="messagesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-white/10 p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-lg text-white">Login / Account</h3>
-                <button onclick="closeModal('createIdModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 class="font-extrabold text-lg text-white">Messages (Inbox)</h3>
+                <button onclick="closeModal('messagesModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-[11px] text-gray-400">Users apni Gmail/Phone se login karein. Admin login: <span class="text-pink-300 font-mono">admin</span> / <span class="text-pink-300 font-mono">admin123</span></p>
-            <div class="space-y-3">
-                <input id="loginIdentifier" type="text" placeholder="Gmail, Phone or 'admin'" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
-                <input id="loginPassword" type="password" placeholder="Password" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
-                <button id="loginBtn" onclick="loginExistingUser()" class="w-full py-2.5 rounded-xl grad-primary font-bold text-sm text-white">Login</button>
+            <div id="messagesList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+            <div class="flex gap-2 pt-1">
+                <input id="quickReplyInput" type="text" placeholder="Send SMS to user..." class="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-white outline-none focus:border-pink-500">
+                <button onclick="sendQuickSms()" class="px-4 py-2 rounded-xl grad-primary text-xs font-bold text-white">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MY LEVEL MODAL ================= -->
+    <div id="levelModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-amber-500/30 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-white">My ID Level</h3>
+                <button onclick="closeModal('levelModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-purple-500/20 border border-amber-400/30 text-center space-y-1">
+                <p id="modalLevelTitle" class="text-2xl font-extrabold text-amber-300">Lv0</p>
+                <p id="modalLevelXp" class="text-xs text-gray-300">XP: 0 / 100</p>
+                <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden mt-2">
+                    <div id="modalLevelBar" class="h-full bg-gradient-to-r from-amber-400 to-pink-500 transition-all" style="width: 0%;"></div>
+                </div>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">Tasks complete karne aur Diamonds recharge karne se aapki ID Level barhti hai.</p>
+        </div>
+    </div>
+
+    <!-- ================= MY TASKS MODAL ================= -->
+    <div id="tasksModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-indigo-500/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-white">Daily Tasks</h3>
+                <button onclick="closeModal('tasksModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="tasksList" class="space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- ================= EDIT PROFILE NAME MODAL ================= -->
+    <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-purple-500/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-white">Change Profile Name</h3>
+                <button onclick="closeModal('editProfileModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="newProfileNameInput" type="text" placeholder="Enter new name" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-pink-500">
+            <button onclick="saveProfileName()" class="w-full py-2.5 rounded-xl grad-primary font-bold text-sm text-white">Save Name</button>
+        </div>
+    </div>
+
+    <!-- ================= WITHDRAW WALLET MODAL ================= -->
+    <div id="withdrawModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-emerald-500/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-white">Withdraw Wallet</h3>
+                <button onclick="closeModal('withdrawModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-3 rounded-2xl bg-black/40 border border-white/10 flex justify-between items-center text-xs">
+                <span class="text-gray-400">Available Beans:</span>
+                <span class="font-extrabold text-amber-300 text-sm">0</span>
+            </div>
+            <select id="withdrawMethod" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-xs text-white outline-none">
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="SadaPay">SadaPay</option>
+            </select>
+            <input id="withdrawAccount" type="text" placeholder="Account Number (03xx...)" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-pink-500">
+            <input id="withdrawAmount" type="number" placeholder="Amount (PKR)" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-pink-500">
+            <button onclick="submitWithdraw()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm text-white">Request Withdraw</button>
+        </div>
+    </div>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-blue-500/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-white">Settings</h3>
+                <button onclick="closeModal('settingsModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <button onclick="closeModal('settingsModal'); openEditProfileModal();" class="w-full p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between text-white font-semibold">
+                    <span><i class="fa-solid fa-pen-to-square text-purple-400 mr-2"></i>Change Profile Name</span>
+                    <i class="fa-solid fa-chevron-right text-gray-500"></i>
+                </button>
+                <button onclick="closeModal('settingsModal'); openWithdrawModal();" class="w-full p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between text-white font-semibold">
+                    <span><i class="fa-solid fa-wallet text-emerald-400 mr-2"></i>Withdraw Wallet</span>
+                    <i class="fa-solid fa-chevron-right text-gray-500"></i>
+                </button>
+                <button onclick="closeModal('settingsModal'); openSosModal();" class="w-full p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between text-white font-semibold">
+                    <span><i class="fa-solid fa-life-ring text-amber-400 mr-2"></i>SOS / Support</span>
+                    <i class="fa-solid fa-chevron-right text-gray-500"></i>
+                </button>
+                <button onclick="logoutUser()" class="w-full p-3 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center gap-2 text-red-400 font-bold mt-2">
+                    <i class="fa-solid fa-right-from-bracket"></i>Logout
+                </button>
             </div>
         </div>
     </div>
 
     <!-- ================= RECHARGE MODAL ================= -->
     <div id="rechargeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl grad-card border border-cyan-500/30 p-5 space-y-4">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-pink-500/30 p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-lg text-white">Recharge Diamonds</h3>
                 <button onclick="closeModal('rechargeModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="rounded-2xl bg-black/40 border border-white/10 p-3 text-xs space-y-1">
-                <p class="text-gray-400">EasyPaisa / JazzCash / SadaPay Till ID:</p>
-                <p class="text-lg font-extrabold text-cyan-300 font-mono">980722735</p>
+            <div class="p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-gray-400">EasyPaisa / JazzCash / SadaPay Till ID:</p>
+                    <p class="text-sm font-extrabold text-cyan-300">980722735</p>
+                </div>
+                <button onclick="navigator.clipboard?.writeText('980722735'); showToast('Till ID Copied!');" class="px-3 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold text-white">Copy</button>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-                <button onclick="submitDemoRecharge(500, 150)" class="p-3 rounded-2xl bg-white/10 hover:bg-pink-500/20 border border-white/10 text-center">
-                    <p class="font-extrabold text-cyan-300 text-sm">💎 500</p>
-                    <p class="text-gray-300">Rs. 150</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="pkg500" onclick="selectPackage(500, 150, 'pkg500')" class="p-3 rounded-2xl border-2 border-pink-500 bg-pink-500/20 text-center">
+                    <p class="font-extrabold text-sm text-white"><i class="fa-solid fa-gem text-cyan-400 mr-1"></i>500</p>
+                    <p class="text-[11px] text-gray-300 mt-0.5">Rs. 150</p>
                 </button>
-                <button onclick="submitDemoRecharge(1500, 400)" class="p-3 rounded-2xl bg-white/10 hover:bg-pink-500/20 border border-white/10 text-center">
-                    <p class="font-extrabold text-cyan-300 text-sm">💎 1,500</p>
-                    <p class="text-gray-300">Rs. 400</p>
+                <button id="pkg1500" onclick="selectPackage(1500, 400, 'pkg1500')" class="p-3 rounded-2xl border border-white/10 bg-white/5 text-center">
+                    <p class="font-extrabold text-sm text-white"><i class="fa-solid fa-gem text-cyan-400 mr-1"></i>1,500</p>
+                    <p class="text-[11px] text-gray-300 mt-0.5">Rs. 400</p>
                 </button>
             </div>
-            <input id="rechargeTid" type="text" placeholder="Enter Transaction ID (TID)" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400">
-            <button onclick="submitDemoRecharge(500, 150)" class="w-full py-2.5 rounded-xl grad-primary font-bold text-sm text-white">Submit Payment Proof</button>
+            <input id="rechargeTid" type="text" placeholder="Enter Transaction ID (TID)" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-pink-500">
+            <button onclick="submitRecharge()" class="w-full py-3 rounded-xl grad-primary font-extrabold text-sm text-white">Submit Payment Proof</button>
         </div>
     </div>
 
     <!-- ================= SOS / SUPPORT MODAL ================= -->
     <div id="sosModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl grad-card border border-blue-500/30 p-5 space-y-3">
+        <div class="w-full max-w-sm rounded-3xl grad-card border border-amber-500/30 p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-lg text-white">Support / SOS</h3>
+                <h3 class="font-extrabold text-lg text-white">SOS / Support</h3>
                 <button onclick="closeModal('sosModal')" class="text-gray-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <textarea id="sosMessage" rows="3" placeholder="Apna masla ya message likhein..." class="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-sm text-white outline-none focus:border-blue-400"></textarea>
-            <button onclick="sendSosMessage()" class="w-full py-2.5 rounded-xl bg-blue-600 font-bold text-sm text-white">Send to Admin</button>
+            <textarea id="sosMessage" rows="3" placeholder="Write your message or report..." class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-pink-500"></textarea>
+            <button onclick="sendSos()" class="w-full py-2.5 rounded-xl grad-primary font-bold text-sm text-white">Send Message</button>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-pink-600 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl whitespace-nowrap"></div>
-
-    <!-- ================= INTEGRATED ADMIN PANEL OVERLAY ================= -->
-    <div id="adminPanelView" class="hidden fixed inset-0 z-[55] bg-[#0b0714] overflow-y-auto no-scrollbar p-4">
-        <div class="w-full max-w-md mx-auto space-y-4 pb-10">
-            <!-- Admin Header -->
-            <div class="rounded-3xl grad-card border border-pink-500/30 p-4 flex items-center justify-between">
-                <div>
-                    <h2 class="font-extrabold text-lg bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">LiveVibe Admin Panel</h2>
-                    <p class="text-[11px] text-gray-400">Logged in as Admin</p>
-                </div>
-                <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-red-500/20 text-red-300 border border-red-500/30 text-xs font-bold">
-                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-                </button>
+    <!-- ================= ADMIN PANEL VIEW ================= -->
+    <div id="adminPanelView" class="hidden fixed inset-0 z-50 bg-[#0b0714] overflow-y-auto p-4">
+        <div class="max-w-md mx-auto space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-extrabold text-white">Admin Panel</h2>
+                <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-red-600 text-xs font-bold text-white">Logout</button>
             </div>
-
-            <!-- Profit Stats Row -->
-            <div class="grid grid-cols-3 gap-2.5">
-                <div class="rounded-2xl grad-card border border-emerald-500/30 p-3 text-center">
-                    <p class="text-[10px] text-gray-400">Call Profit</p>
-                    <p id="admStatProfit" class="text-base font-extrabold text-emerald-400 mt-0.5">0 💎</p>
-                </div>
-                <div class="rounded-2xl grad-card border border-amber-500/30 p-3 text-center">
-                    <p class="text-[10px] text-gray-400">Pending Slips</p>
-                    <p id="admStatPending" class="text-base font-extrabold text-amber-300 mt-0.5">0</p>
-                </div>
-                <div class="rounded-2xl grad-card border border-blue-500/30 p-3 text-center">
-                    <p class="text-[10px] text-gray-400">SOS / Verify</p>
-                    <p id="admStatSms" class="text-base font-extrabold text-blue-300 mt-0.5">0</p>
-                </div>
+            <div class="rounded-2xl grad-card border border-white/10 p-4 text-xs space-y-2">
+                <p class="font-bold text-sm text-white">Pending Recharge Requests</p>
+                <div id="adminRechargeList" class="space-y-2 text-gray-400">No pending requests yet.</div>
             </div>
-
-            <!-- Admin Control Tabs -->
-            <div class="grid grid-cols-2 gap-2 text-xs">
-                <button onclick="showAdmTab('recharges')" id="admTabBtn-recharges" class="p-2.5 rounded-2xl grad-primary font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-credit-card mr-1.5"></i>Payments</span><span id="admBadge-recharges" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">0</span>
-                </button>
-                <button onclick="showAdmTab('faceverify')" id="admTabBtn-faceverify" class="p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-user-check mr-1.5"></i>Face Verify</span><span id="admBadge-face" class="bg-pink-500/40 px-2 py-0.5 rounded-full text-[10px]">0</span>
-                </button>
-                <button onclick="showAdmTab('users')" id="admTabBtn-users" class="p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-users mr-1.5"></i>Users</span><span id="admBadge-users" class="bg-black/30 px-2 py-0.5 rounded-full text-[10px]">0</span>
-                </button>
-                <button onclick="showAdmTab('profits')" id="admTabBtn-profits" class="p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-gem mr-1.5"></i>Call Profits</span>
-                </button>
-                <button onclick="showAdmTab('sms')" id="admTabBtn-sms" class="p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-life-ring mr-1.5"></i>SOS Inbox</span><span id="admBadge-sms" class="bg-red-500/40 px-2 py-0.5 rounded-full text-[10px]">0</span>
-                </button>
-                <button onclick="showAdmTab('withdrawals')" id="admTabBtn-withdrawals" class="p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between">
-                    <span><i class="fa-solid fa-money-bill-transfer mr-1.5"></i>Withdrawals</span>
-                </button>
-            </div>
-
-            <!-- Admin Tab Contents -->
-            <div id="admTab-recharges" class="space-y-2.5 text-xs text-gray-300">No recharge requests yet.</div>
-            <div id="admTab-faceverify" class="hidden space-y-2.5 text-xs text-gray-300">No face verifications yet.</div>
-            <div id="admTab-users" class="hidden space-y-2 text-xs text-gray-300">No users yet.</div>
-            <div id="admTab-profits" class="hidden space-y-2 text-xs text-gray-300">No call profits recorded yet.</div>
-            <div id="admTab-sms" class="hidden space-y-2 text-xs text-gray-300">No SOS messages yet.</div>
-            <div id="admTab-withdrawals" class="hidden rounded-2xl grad-card border border-white/10 p-4 text-xs text-gray-400 text-center">No pending withdrawal requests.</div>
         </div>
     </div>
 
-    <!-- ================= APP LOGIC ================= -->
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] bg-black/90 border border-pink-500/40 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
+
     <script>
-        const sampleHosts = [
-            { name: "Ayesha", city: "Lahore", rate: 60, online: true, color: "from-pink-500 to-purple-600" },
-            { name: "Hina", city: "Karachi", rate: 80, online: true, color: "from-fuchsia-500 to-rose-600" },
-            { name: "Zara", city: "Islamabad", rate: 50, online: true, color: "from-violet-500 to-indigo-600" },
-            { name: "Mahnoor", city: "Rawalpindi", rate: 70, online: true, color: "from-pink-600 to-amber-500" }
+        let userDiamondsBalance = 1000;
+        let currentUser = "User";
+        let userXp = 0;
+        let userLevel = 0;
+        let selectedDiamonds = 500;
+        let selectedPrice = 150;
+        let activeCameraStream = null;
+        const pendingRequests = [];
+
+        const hosts = [
+            { name: "Ayesha", city: "Lahore", rate: "60/m", color: "from-pink-600/40 to-purple-900/80" },
+            { name: "Hina", city: "Karachi", rate: "80/m", color: "from-purple-600/40 to-indigo-900/80" },
+            { name: "Zara", city: "Islamabad", rate: "50/m", color: "from-rose-600/40 to-purple-900/80" },
+            { name: "Sana", city: "Mansehra", rate: "70/m", color: "from-fuchsia-600/40 to-indigo-900/80" }
         ];
 
-        const grid = document.getElementById('hostsGrid');
-        grid.innerHTML = sampleHosts.map(h => `
-            <div onclick="showToast('Calling ${h.name} (${h.rate} 💎/min)...')" class="cursor-pointer rounded-3xl overflow-hidden grad-card border border-white/10 relative h-48 flex flex-col justify-between p-3">
-                <div class="absolute inset-0 bg-gradient-to-br ${h.color} opacity-40"></div>
-                <div class="relative flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-full bg-black/50 text-[10px] font-bold text-emerald-300"><i class="fa-solid fa-circle text-[6px] mr-1"></i>LIVE</span>
-                    <span class="px-2 py-0.5 rounded-full bg-black/50 text-[10px] font-bold text-cyan-300">💎 ${h.rate}/m</span>
-                </div>
-                <div class="relative">
-                    <p class="font-extrabold text-sm text-white">${h.name}</p>
-                    <p class="text-[10px] text-gray-200"><i class="fa-solid fa-location-dot mr-1"></i>${h.city}</p>
-                </div>
-            </div>
-        `).join('');
+        const dailyTasks = [
+            { id: 1, title: "Daily Check-in Bonus", reward: 50, xp: 30, done: false },
+            { id: 2, title: "Follow 1 Host", reward: 100, xp: 40, done: false },
+            { id: 3, title: "Visit Party Room", reward: 75, xp: 30, done: false }
+        ];
 
-        window.openCreateIdModal = () => document.getElementById('createIdModal').classList.remove('hidden');
-        window.openRechargeModal = () => document.getElementById('rechargeModal').classList.remove('hidden');
-        window.openSosModal = () => document.getElementById('sosModal').classList.remove('hidden');
-        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+        const userMessages = [
+            { sender: "Ayesha", tag: "Girl", text: "Hi! Call join karein aur baatein karein 💖" },
+            { sender: "Hamza", tag: "Boy", text: "Assalam-o-Alaikum bhai, app zabardast hai!" },
+            { sender: "Hina", tag: "Girl", text: "Main live hoon, free ho to aa jao 😊" }
+        ];
 
-        window.showToast = function(msg) {
+        function renderHosts() {
+            const grid = document.getElementById('hostsGrid');
+            grid.innerHTML = hosts.map(h => `
+                <button onclick="showToast('Calling ${h.name} (${h.rate})...')" class="text-left rounded-3xl bg-gradient-to-b ${h.color} p-3 h-44 flex flex-col justify-between border border-white/10 shadow-lg active:scale-95 transition">
+                    <div class="flex items-center justify-between text-[10px] font-bold">
+                        <span class="px-2 py-0.5 rounded-full bg-black/40 text-emerald-300 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>LIVE</span>
+                        <span class="px-2 py-0.5 rounded-full bg-black/40 text-cyan-300"><i class="fa-solid fa-gem mr-0.5"></i>${h.rate}</span>
+                    </div>
+                    <div>
+                        <p class="font-extrabold text-sm text-white">${h.name}</p>
+                        <p class="text-[11px] text-gray-300"><i class="fa-solid fa-location-dot mr-1"></i>${h.city}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2800);
-        };
+            setTimeout(() => t.classList.add('hidden'), 2500);
+        }
 
-        window.loginExistingUser = function() {
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('authLoginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('authRegisterForm').classList.toggle('hidden', isLogin);
+            document.getElementById('authTabLogin').className = isLogin ? "py-2 rounded-xl grad-primary text-white transition" : "py-2 rounded-xl text-gray-400 transition";
+            document.getElementById('authTabRegister').className = !isLogin ? "py-2 rounded-xl grad-primary text-white transition" : "py-2 rounded-xl text-gray-400 transition";
+        }
+
+        function loginExistingUser() {
             const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value.trim();
-
             if (!identifier || !password) return showToast("Please enter Gmail/Phone and Password!");
 
             if ((identifier === "admin" || identifier === "shehzadqurashi69@gmail.com") && password === "admin123") {
-                closeModal('createIdModal');
+                document.getElementById('authGateView').classList.add('hidden');
                 document.getElementById('adminPanelView').classList.remove('hidden');
-                showToast("Welcome Admin! Panel Opened.");
+                renderAdminRequests();
+                showToast("Welcome Admin!");
                 return;
             }
 
-            closeModal('createIdModal');
-            showToast("Logged in as " + identifier + "!");
-        };
+            currentUser = identifier.split('@')[0];
+            document.getElementById('profileDisplayName').textContent = currentUser;
+            document.getElementById('authGateView').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('hidden');
+            switchMainTab('live');
+            showToast("Logged in as " + currentUser + "!");
+        }
 
-        window.logoutAdmin = function() {
+        function registerNewUser() {
+            const name = document.getElementById('regName').value.trim();
+            const id = document.getElementById('regIdentifier').value.trim();
+            const pass = document.getElementById('regPassword').value.trim();
+            if (!name || !id || !pass) return showToast("Please fill all fields!");
+
+            currentUser = name;
+            userDiamondsBalance = 1000;
+            document.getElementById('userDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            document.getElementById('meDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            document.getElementById('profileDisplayName').textContent = name;
+            document.getElementById('authGateView').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('hidden');
+            switchMainTab('live');
+            showToast("Welcome " + name + "! You got 1,000 Free Diamonds!");
+        }
+
+        function logoutUser() {
+            closeModal('settingsModal');
+            document.getElementById('mainAppContainer').classList.add('hidden');
+            document.getElementById('authGateView').classList.remove('hidden');
+            document.getElementById('loginPassword').value = "";
+            showToast("Logged out successfully.");
+        }
+
+        function logoutAdmin() {
             document.getElementById('adminPanelView').classList.add('hidden');
+            document.getElementById('authGateView').classList.remove('hidden');
             document.getElementById('loginPassword').value = "";
             showToast("Admin Logged Out.");
-        };
+        }
 
-        window.showAdmTab = function(tab) {
-            const tabs = ['recharges', 'faceverify', 'users', 'profits', 'sms', 'withdrawals'];
-            tabs.forEach(t => {
-                document.getElementById('admTab-' + t).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById('admTabBtn-' + t);
+        function switchMainTab(tab) {
+            ['live', 'party', 'moments', 'me'].forEach(t => {
+                document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('navBtn-' + t);
                 if (btn) {
                     btn.className = t === tab
-                        ? "p-2.5 rounded-2xl grad-primary font-bold flex items-center justify-between"
-                        : "p-2.5 rounded-2xl bg-white/10 font-bold flex items-center justify-between";
+                        ? "relative flex flex-col items-center gap-0.5 text-pink-400"
+                        : "relative flex flex-col items-center gap-0.5 text-gray-400";
                 }
             });
-        };
+            document.getElementById('appHeader').classList.toggle('hidden', tab === 'me');
+            document.getElementById('meDiamonds').textContent = userDiamondsBalance.toLocaleString();
+        }
 
-        window.submitDemoRecharge = function(diamonds, price) {
-            const tid = document.getElementById('rechargeTid').value.trim() || "DEMO-" + Math.floor(100000 + Math.random() * 900000);
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('profileAvatarImg');
+                const icon = document.getElementById('profileAvatarIcon');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                icon.classList.add('hidden');
+                showToast("Profile picture updated!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function openLiveCameraModal() {
+            const modal = document.getElementById('liveCameraModal');
+            const video = document.getElementById('liveCameraVideo');
+            modal.classList.remove('hidden');
+            try {
+                activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+                video.srcObject = activeCameraStream;
+            } catch (err) {
+                showToast("Please allow Camera permission in browser!");
+            }
+        }
+
+        function closeLiveCameraModal() {
+            const modal = document.getElementById('liveCameraModal');
+            modal.classList.add('hidden');
+            if (activeCameraStream) {
+                activeCameraStream.getTracks().forEach(track => track.stop());
+                activeCameraStream = null;
+            }
+        }
+
+        function selectCategory(btn, name) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = "cat-btn px-4 py-1.5 rounded-full bg-white/10 text-xs font-bold text-gray-300 whitespace-nowrap";
+            });
+            btn.className = "cat-btn px-4 py-1.5 rounded-full grad-primary text-xs font-bold text-white whitespace-nowrap";
+            showToast("Showing " + name + " hosts");
+        }
+
+        function openRechargeModal() { document.getElementById('rechargeModal').classList.remove('hidden'); }
+        function openSosModal() { document.getElementById('sosModal').classList.remove('hidden'); }
+        function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function openMessagesModal() {
+            const list = document.getElementById('messagesList');
+            list.innerHTML = userMessages.map(m => `
+                <div class="p-3 rounded-2xl bg-black/40 border border-white/10 flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-full ${m.tag === 'Girl' ? 'bg-pink-500/30 text-pink-300' : 'bg-blue-500/30 text-blue-300'} flex items-center justify-center font-bold text-xs">${m.sender[0]}</div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-xs text-white">${m.sender}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 text-gray-300">${m.tag}</span>
+                        </div>
+                        <p class="text-[11px] text-gray-300 mt-0.5">${m.text}</p>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('messagesModal').classList.remove('hidden');
+        }
+
+        function sendQuickSms() {
+            const input = document.getElementById('quickReplyInput');
+            const text = input.value.trim();
+            if (!text) return showToast("Type a message first!");
+            userMessages.push({ sender: currentUser, tag: "You", text });
+            input.value = "";
+            openMessagesModal();
+            showToast("SMS sent!");
+        }
+
+        function openLevelModal() {
+            document.getElementById('modalLevelTitle').textContent = "Lv" + userLevel;
+            document.getElementById('modalLevelXp').textContent = `XP: ${userXp % 100} / 100`;
+            document.getElementById('modalLevelBar').style.width = `${userXp % 100}%`;
+            document.getElementById('levelModal').classList.remove('hidden');
+        }
+
+        function openTasksModal() {
+            const list = document.getElementById('tasksList');
+            list.innerHTML = dailyTasks.map(t => `
+                <div class="p-3 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-xs text-white">${t.title}</p>
+                        <p class="text-[10px] text-cyan-300"><i class="fa-solid fa-gem mr-1"></i>+${t.reward} Diamonds • +${t.xp} XP</p>
+                    </div>
+                    ${t.done
+                        ? `<span class="px-3 py-1 rounded-xl bg-white/10 text-emerald-400 text-[10px] font-bold">Claimed</span>`
+                        : `<button onclick="claimTask(${t.id})" class="px-3 py-1.5 rounded-xl grad-primary text-white text-[10px] font-bold">Claim</button>`
+                    }
+                </div>
+            `).join('');
+            document.getElementById('tasksModal').classList.remove('hidden');
+        }
+
+        function claimTask(id) {
+            const task = dailyTasks.find(t => t.id === id);
+            if (!task || task.done) return;
+            task.done = true;
+            userDiamondsBalance += task.reward;
+            userXp += task.xp;
+            userLevel = Math.floor(userXp / 100);
+            document.getElementById('userDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            document.getElementById('meDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            document.getElementById('meLevelBadge').textContent = "Lv" + userLevel;
+            openTasksModal();
+            showToast(`+${task.reward} Diamonds added!`);
+        }
+
+        function openEditProfileModal() {
+            document.getElementById('newProfileNameInput').value = currentUser;
+            document.getElementById('editProfileModal').classList.remove('hidden');
+        }
+
+        function saveProfileName() {
+            const newName = document.getElementById('newProfileNameInput').value.trim();
+            if (!newName) return showToast("Enter a valid name!");
+            currentUser = newName;
+            document.getElementById('profileDisplayName').textContent = currentUser;
+            closeModal('editProfileModal');
+            showToast("Profile name updated!");
+        }
+
+        function openWithdrawModal() {
+            document.getElementById('withdrawModal').classList.remove('hidden');
+        }
+
+        function submitWithdraw() {
+            const acc = document.getElementById('withdrawAccount').value.trim();
+            const amt = document.getElementById('withdrawAmount').value.trim();
+            if (!acc || !amt) return showToast("Please enter account and amount!");
+            document.getElementById('withdrawAccount').value = "";
+            document.getElementById('withdrawAmount').value = "";
+            closeModal('withdrawModal');
+            showToast("Withdraw request submitted!");
+        }
+
+        function selectPackage(diamonds, price, btnId) {
+            selectedDiamonds = diamonds;
+            selectedPrice = price;
+            document.getElementById('pkg500').className = "p-3 rounded-2xl border border-white/10 bg-white/5 text-center";
+            document.getElementById('pkg1500').className = "p-3 rounded-2xl border border-white/10 bg-white/5 text-center";
+            document.getElementById(btnId).className = "p-3 rounded-2xl border-2 border-pink-500 bg-pink-500/20 text-center";
+        }
+
+        function submitRecharge() {
+            const tid = document.getElementById('rechargeTid').value.trim();
+            if (!tid) return showToast("Please enter Transaction ID (TID)!");
+            pendingRequests.unshift({ user: currentUser, diamonds: selectedDiamonds, price: selectedPrice, tid, status: "Pending" });
+            document.getElementById('rechargeTid').value = "";
             closeModal('rechargeModal');
-            showToast(`Request sent: ${diamonds} 💎 (Rs.${price}) | TID: ${tid}`);
-        };
+            showToast("Payment proof submitted! Pending approval.");
+        }
 
-        window.sendSosMessage = function() {
+        function renderAdminRequests() {
+            const list = document.getElementById('adminRechargeList');
+            if (pendingRequests.length === 0) {
+                list.innerHTML = `<p class="text-gray-400">No pending requests yet.</p>`;
+                return;
+            }
+            list.innerHTML = pendingRequests.map((r, i) => `
+                <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-white">${r.user} • ${r.diamonds} 💎</p>
+                        <p class="text-[10px] text-gray-400">TID: ${r.tid} (Rs. ${r.price})</p>
+                    </div>
+                    ${r.status === 'Pending' ? `<button onclick="approveRequest(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Approve</button>` : `<span class="text-emerald-400 font-bold text-[10px]">Approved</span>`}
+                </div>
+            `).join('');
+        }
+
+        function approveRequest(index) {
+            pendingRequests[index].status = "Approved";
+            userDiamondsBalance += pendingRequests[index].diamonds;
+            document.getElementById('userDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            document.getElementById('meDiamonds').textContent = userDiamondsBalance.toLocaleString();
+            renderAdminRequests();
+            showToast("Approved! Diamonds added.");
+        }
+
+        function sendSos() {
             const msg = document.getElementById('sosMessage').value.trim();
             if (!msg) return showToast("Please write a message first!");
             document.getElementById('sosMessage').value = "";
             closeModal('sosModal');
-            showToast("SOS Message sent to Admin!");
-        };
+            showToast("Message sent to Support!");
+        }
+
+        renderHosts();
     </script>
 </body>
 </html>
-
